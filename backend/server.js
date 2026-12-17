@@ -4,6 +4,9 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import User from './user.js';
 import { authMiddleware, authorizeRole } from './middleware.js';
 
@@ -176,6 +179,17 @@ app.post('/api/auth/logout', authMiddleware, (req, res) => {
         message: 'Logged out successfully.'
     });
 });
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDist = path.join(__dirname, '../client/dist');
+
+if (fs.existsSync(clientDist)) {
+    app.use(express.static(clientDist));
+    app.get('*', (req, res) => {
+        res.sendFile(path.join(clientDist, 'index.html'));
+    });
+}
 
 app.listen(PORT, () => {
     console.log(`Server running on ${PORT}`);
